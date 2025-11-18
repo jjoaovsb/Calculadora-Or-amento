@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solicitar Orçamento - Construção e Reforma</title>
+  <style>
+   
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #e0f7fa; 
+      color: #333;
+      line-height: 1.6;
+    }
+
+    header {
+      background-color: #00796b; 
+      color: #fff;
+      padding: 20px 0;
+      text-align: center;
+      border-bottom: 5px solid #004d40; 
+      border-radius: 0 0 20px 20px; 
+    }
+
+    header h1 {
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    main {
+      width: 90%;
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 20px;
+      background-color: #ffffff; 
+      border-radius: 20px; 
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1); 
+    }
+
+    h2 {
+      color: #00796b; 
+      margin-bottom: 15px;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+    }
+
+    form label {
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    form input,
+    form textarea,
+    form select {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 15px;
+      border-radius: 10px; 
+      border: 1px solid #ccc; 
+      font-size: 16px;
+      transition: border-color 0.3s ease;
+    }
+
+    form input:focus,
+    form textarea:focus,
+    form select:focus {
+      border-color: #00796b; 
+      outline: none;
+    }
+
+    button {
+      background-color: #00796b; 
+      color: white;
+      border: none;
+      border-radius: 10px; 
+      padding: 12px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: #004d40; 
+    }
+
+    
+    .modal {
+      display: none; 
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0,0,0,0.7); 
+      padding-top: 60px;
+    }
+
+    .modal-content {
+      background-color: #fefefe;
+      margin: 5% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 80%;
+      max-width: 400px;
+      border-radius: 10px; 
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); 
+    }
+
+    .modal h3 {
+      color: #00796b; 
+    }
+
+    .receipt {
+      display: none; 
+      margin-top: 20px;
+      padding: 20px;
+      border: 1px solid #00796b; 
+      border-radius: 10px; 
+      background-color: #f0f4f4; 
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Sombra */
+    }
+
+    .receipt h3 {
+      color: #00796b; 
+      margin-bottom: 10px;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .receipt p {
+      margin: 5px 0;
+      font-size: 16px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 10px 0;
+      font-size: 14px;
+      margin-top: 20px;
+      color: #666;
+    }
+
+    footer p {
+      margin: 0;
+      
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Solicitar Orçamento</h1>
+  </header>
+
+  <main>
+    <h2>Preencha suas informações</h2>
+    <form id="project-form">
+      <label for="client-name">Nome Completo:</label>
+      <input type="text" id="client-name" name="client-name" placeholder="Digite seu nome" required>
+
+      <label for="client-contact">Contato (E-mail ou Telefone):</label>
+      <input type="text" id="client-contact" name="client-contact" placeholder="Ex: (11) 91234-5678" required>
+
+      <label for="project-type">Tipo de Projeto:</label>
+      <select id="project-type" name="project-type" required>
+        <option value="">Selecione...</option>
+        <option value="construcao">Construção Nova</option>
+        <option value="reforma">Reforma</option>
+        <option value="ampliacao">Ampliação</option>
+      </select>
+
+      <label for="estimated-cost">Custo Estimado (R$):</label>
+      <input type="number" id="estimated-cost" name="estimated-cost" placeholder="Ex: 5000" required>
+
+      <label for="materials">Materiais Necessários:</label>
+      <textarea id="materials" name="materials" placeholder="Ex: Tijolos, Cimento, etc." required></textarea>
+
+      <button type="submit">Enviar Solicitação</button>
+    </form>
+
+    <div class="receipt" id="receipt">
+      <h3>Solicitação de Orçamento</h3>
+      <p id="receipt-client-name"></p>
+      <p id="receipt-client-contact"></p>
+      <p id="receipt-project-type"></p>
+      <p id="receipt-estimated-cost"></p>
+      <p id="receipt-materials"></p>
+      <p>A equipe entrará em contato em breve!</p>
+    </div>
+  </main>
+
+ 
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <span id="close" style="cursor:pointer; float:right;">&times;</span>
+      <h3>Solicitação de Orçamento</h3>
+      <p id="modal-client-name"></p>
+      <p id="modal-client-contact"></p>
+      <p id="modal-project-type"></p>
+      <p id="modal-estimated-cost"></p>
+      <p id="modal-materials"></p>
+      <p>A equipe entrará em contato em breve!</p>
+      <button id="confirm-btn">OK</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>@|@ </p>
+  </footer>
+
+  <script>
+   
+    const projectForm = document.getElementById('project-form');
+    const modal = document.getElementById('modal');
+    const closeModal = document.getElementById('close');
+    const confirmBtn = document.getElementById('confirm-btn');
+    const receipt = document.getElementById('receipt');
+
+    
+    function showModal() {
+      modal.style.display = 'block';
+    }
+
+    
+    function hideModal() {
+      modal.style.display = 'none';
+    }
+
+    
+    projectForm.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      
+      const clientName = document.getElementById('client-name').value;
+      const clientContact = document.getElementById('client-contact').value;
+      const projectType = document.getElementById('project-type').value;
+      const estimatedCost = document.getElementById('estimated-cost').value;
+      const materials = document.getElementById('materials').value;
+
+     
+      document.getElement
+      
+      document.getElementById('modal-client-name').innerText = `Nome: ${clientName}`;
+      document.getElementById('modal-client-contact').innerText = `Contato: ${clientContact}`;
+      document.getElementById('modal-project-type').innerText = `Tipo de Projeto: ${projectType}`;
+      document.getElementById('modal-estimated-cost').innerText = `Custo Estimado: R$ ${estimatedCost}`;
+      document.getElementById('modal-materials').innerText = `Materiais Necessários: ${materials}`;
+
+      
+      showModal();
+    });
+
+   
+    closeModal.onclick = hideModal;
+    confirmBtn.onclick = function() {
+      hideModal();
+      
+      
+      document.getElementById('receipt-client-name').innerText = `Nome: ${document.getElementById('client-name').value}`;
+      document.getElementById('receipt-client-contact').innerText = `Contato: ${document.getElementById('client-contact').value}`;
+      document.getElementById('receipt-project-type').innerText = `Tipo de Projeto: ${document.getElementById('project-type').value}`;
+      document.getElementById('receipt-estimated-cost').innerText = `Custo Estimado: R$ ${document.getElementById('estimated-cost').value}`;
+      document.getElementById('receipt-materials').innerText = `Materiais Necessários: ${document.getElementById('materials').value}`;
+
+      
+      receipt.style.display = 'block';
+    };
+
+    
+    window.onclick = function(event) {
+      if (event.target === modal) {
+        hideModal();
+      }
+    };
+  </script>
+</body>
+</html>
